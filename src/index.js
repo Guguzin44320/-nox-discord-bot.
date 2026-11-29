@@ -4,7 +4,8 @@ const {
   GatewayIntentBits,
   Events,
   REST,
-  Routes
+  Routes,
+  MessageFlags
 } = require("discord.js");
 const config = require("./config");
 const { commands, handle } = require("./commands");
@@ -37,10 +38,12 @@ client.on(Events.InteractionCreate, async interaction => {
     console.error("NOX command error:", error);
     const payload = {
       content: "❌ Não consegui executar. Confira as permissões do NOX e a hierarquia dos cargos.",
-      ephemeral: true
+      flags: MessageFlags.Ephemeral
     };
 
-    if (interaction.replied || interaction.deferred) {
+    if (interaction.deferred && !interaction.replied) {
+      await interaction.editReply(payload.content).catch(() => {});
+    } else if (interaction.replied) {
       await interaction.followUp(payload).catch(() => {});
     } else {
       await interaction.reply(payload).catch(() => {});
